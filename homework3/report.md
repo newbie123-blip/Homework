@@ -263,8 +263,8 @@ int main() {
 
 ## 效能分析
 
-* **時間複雜度**：O(m^2n^2) : Iteratorc花費O(1)、push函式花費O(n)、拷貝建構子花費O(n^2)、add函式花費O((m+n)^2)、mult函式花費O(m^2n^2)、Eval花費O(n)。
-* **空間複雜度**：O(mn) : Iteratorc花費O(1)、push函式花費O(1)、拷貝建構子花費O(n)、add函式花費O(m+n)、mult函式花費O(mn)、Eval花費O(1)。
+* **時間複雜度**：O(m^2n^2) 詳細: Iteratorc花費O(1)、push函式花費O(n)、拷貝建構子花費O(n^2)、add函式花費O((m+n)^2)、mult函式花費O(m^2n^2)、Eval花費O(n)。
+* **空間複雜度**：O(mn) 詳細: Iteratorc花費O(1)、push函式花費O(1)、拷貝建構子花費O(n)、add函式花費O(m+n)、mult函式花費O(mn)、Eval花費O(1)。
 * 
 ## 測試與驗證
 
