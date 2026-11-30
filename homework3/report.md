@@ -1,6 +1,6 @@
 # 41443153
 
-# 作業二：遞迴求解冪集 (Power Set)
+# 作業三：多項式的Link List方法
 
 ## 解題說明
 
@@ -15,38 +15,7 @@
 以下為主要程式碼：
 
 ```cpp
-#include <iostream>
-#include <vector>
-
-using namespace std;
-
-void powerset(const vector<char>& S, int index, vector<char>& current) {
-    if (index == S.size()) {
-        cout << "(";
-        for (size_t i = 0; i < current.size(); i++) {
-            cout << current[i] << (i + 1 < current.size() ? "," : "");
-        }
-        cout << ") ";
-        return;
-    }
-
-    powerset(S, index + 1, current);
-
-    current.push_back(S[index]);
-    powerset(S, index + 1, current);
-    current.pop_back();
-}
-
-int main() {
-    vector<char> S = {'a', 'b', 'c'};
-    vector<char> current;
-
-    cout << "{ ";
-    powerset(S, 0, current);
-    cout << "}\n";
-
-    return 0;
-}
+3
 ```
 
 ## 效能分析
