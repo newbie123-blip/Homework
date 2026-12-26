@@ -8,7 +8,7 @@
 
 ## 解題策略
 
-1. 設計 `MatrixNode` 存 `row`、`col`、`value` 與兩組指標 `rowLink`、`colLink`，整張矩陣只共用一個 dummy `head`，讓同一顆節點同時掛在列與行兩條環狀鏈上。
-2. 在 `insertTerm` 裡同時維護兩條環狀鏈的排序：`rowLink` 依 `(row, col)` 字典序、`colLink` 依 `(col, row)` 字典序，避免每次運算前還要另外排一次。
-3. 把加法與減法收斂進 `addOrSub(b, sign)`，用雙指標合併同座標非零項並捨棄互消為 `0` 的結果；維度不合時印出錯誤訊息並回傳 `Matrix(0, 0)`。
-4. 實作深拷貝建構子、指派運算子（加 `if (this == &a) return *this;` 防自我賦值並回傳 `*this`）與 `clearNodes()`，確保記憶體釋放不會重複或懸空。
+1. 設計MatrixNode存 row、col、value與兩組指標 rowLink、colLink，整張矩陣只共用一個 dummy head，讓同一顆節點同時掛在列與行兩條環狀鏈上。
+2. 在insertTerm裡同時維護兩條環狀鏈的排序：rowLink依 (row, col)字典序、colLink 依 (col, row)字典序，避免每次運算前還要另外排一次。
+3. 把加法與減法收斂進addOrSub(b, sign)，用雙指標合併同座標非零項並捨棄互消為 0 的結果；維度不合時印出錯誤訊息並回傳 Matrix(0, 0)。
+4. 實作深拷貝建構子、指派運算子加 if (this == &a) return *this; 防自我賦值並回傳 *this與 clearNodes()，確保記憶體釋放不會重複或懸空。
