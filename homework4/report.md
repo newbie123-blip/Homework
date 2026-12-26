@@ -13,6 +13,8 @@
 3. 把加法與減法收斂進addOrSub(b, sign)，用雙指標合併同座標非零項並捨棄互消為 0 的結果；維度不合時印出錯誤訊息並回傳 Matrix(0, 0)。
 4. 實作深拷貝建構子、指派運算子加 if (this == &a) return *this; 防自我賦值並回傳 *this與 clearNodes()，確保記憶體釋放不會重複或懸空。
 
+## 程式實作
+
 ```cpp
 #include <iostream>
 using namespace std;
