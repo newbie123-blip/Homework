@@ -297,7 +297,9 @@ int main() {
 ## 測試與驗證
 
 | 測試項目 | 測試例子 | 輸出結果 |
+
 === 測試 1 ===
+
 輸入 A 維度與非零項 (rows cols count): 2 2 2
 輸入 A (r c v): 0 0 1
 輸入 A (r c v): 1 1 2
@@ -320,6 +322,7 @@ int main() {
 (1, 1) = 8
 
 === 測試 2 ===
+
 輸入 A 維度與非零項 (rows cols count): 3 3 1
 輸入 A (r c v): 0 2 5
 輸入 B 維度與非零項 (rows cols count): 3 3 2
