@@ -369,12 +369,13 @@ $ ./main
 ## 申論及開發報告
 
 1. **程式邏輯**
-   這次在 insertTerm裡直接用 (row, col) 跟 (col, row) 維持兩條環狀鏈的順序，
-   所以 addOrSub 才能像合併排序一樣用 pa、pb 雙指標對齊同座標，
+   這次在 insertTerm裡直接用 (row, col) 跟 (col, row) 維持兩條環狀鏈的順序跟上次chainnNode的比起來
+   就是這次變成兩個的位址橫的和直的要去比較而不單單只有一條線上前後比就好，
+   所以 addOrSub 就要像合併排序一樣用 pa、pb 雙指標用->row、column對齊同座標，
    遇到其中一邊先走完時，剩下的兩個 while就把另一邊沒處理完的節點按順序補齊。
    維度檢查直接拿 rows、cols 跟 b.rows、b.cols 比對，不用額外從節點推算。
 
-2. **心得討論**
+3. **心得討論**
    一開始我一直以為 curRow 只是某列的起點，也卡在為什麼 insertTerm 還要比完row後還要比col甚至覺得走幾步會撞位址，
    後來才弄懂這份單一 head 結構裡，rowLink 跟 colLink 只是把同一顆節點的位址串成兩條環等於
    一個資料在row的那一排有個位址可以指到它在column那一排也有一個位址指到它，
