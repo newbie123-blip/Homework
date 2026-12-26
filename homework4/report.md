@@ -302,10 +302,14 @@ int main() {
 ## 效能分析
 #### 用t代表非零元素數量
 - **時間複雜度**：O((t_A + t_B)^2) 詳細：
-  clearNodes花費O(t)、insertTerm花費O(t)、拷貝建構子花費O(t^2)、operator=花費O(t^2)、addOrSub花費O((t_A + t_B)^2)、Transpose花費O(t^2)。
+  clearNodes花費O(t)、insertTerm花費O(t)、拷貝建構子花費O(t^2)、
+
+  operator=花費O(t^2)、addOrSub花費O((t_A + t_B)^2)、Transpose花費O(t^2)。
 
 - **空間複雜度**：O(t_A * t_B) 詳細：
-  clearNodes花費O(1)、insertTerm花費O(1)、拷貝建構子花費O(t)、operator=花費O(t)、addOrSub花費O(t_A + t_B)、乘法運算花費O(t_A * t_B)。
+  clearNodes花費O(1)、insertTerm花費O(1)、拷貝建構子花費O(t)、
+
+  operator=花費O(t)、addOrSub花費O(t_A + t_B)、乘法運算花費O(t_A * t_B)。
 
 ## 測試與驗證
 
