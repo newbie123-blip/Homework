@@ -1,1 +1,273 @@
+#include <iostream>
+using namespace std;
 
+// 節點結構 5 個欄位
+struct MatrixNode {
+    int row;
+    int col;
+    int value;
+    MatrixNode* rowLink; // 列環狀串列
+    MatrixNode* colLink; // 行環狀串列
+
+    MatrixNode(int r = 0, int c = 0, int v = 0)
+        : row(r), col(c), value(v), rowLink(this), colLink(this) {
+    }
+};
+
+class Matrix {
+private:
+    int rows;
+    int cols;
+    MatrixNode* head;
+
+    // 釋放所有非零節點
+    void clearNodes() {
+        if (!head) return;
+        MatrixNode* cur = head->rowLink;
+        while (cur != head) {
+            MatrixNode* temp = cur;
+            cur = cur->rowLink;
+            delete temp;
+        }
+        head->rowLink = head;
+        head->colLink = head;
+    }
+
+    // 同時插入列環狀串列與行環狀串列
+    void insertTerm(int r, int c, int v) {
+        if (v == 0) return;
+        MatrixNode* newNode = new MatrixNode(r, c, v);
+
+        // 1. 插入列環狀串列
+        MatrixNode* prevRow = head;
+        MatrixNode* curRow = head->rowLink;
+        while (curRow != head &&(curRow->row < r || (curRow->row == r && curRow->col < c))) {
+            prevRow = curRow;
+            curRow = curRow->rowLink;
+        }
+        newNode->rowLink = curRow;
+        prevRow->rowLink = newNode;
+
+        // 2. 插入行環狀串列
+        MatrixNode* prevCol = head;
+        MatrixNode* curCol = head->colLink;
+        while (curCol != head &&(curCol->col < c || (curCol->col == c && curCol->row < r))) {
+            prevCol = curCol;
+            curCol = curCol->colLink;
+        }
+        newNode->colLink = curCol;
+        prevCol->colLink = newNode;
+    }
+
+    // 共用加減法：sign = 1 為加法，sign = -1 為減法
+    Matrix addOrSub(const Matrix& b, int sign) const {
+        if (rows != b.rows || cols != b.cols) {
+            cout << "錯誤：矩陣維度不同，無法進行加減運算！\n";
+            return Matrix(0, 0);
+        }
+
+        Matrix res(rows, cols);
+        MatrixNode* pa = head->rowLink;
+        MatrixNode* pb = b.head->rowLink;
+
+        while (pa != head && pb != b.head) {
+            if (pa->row == pb->row && pa->col == pb->col) {
+                int sum = pa->value + sign * pb->value;
+                if (sum != 0) {
+                    res.insertTerm(pa->row, pa->col, sum);
+                }
+                pa = pa->rowLink;
+                pb = pb->rowLink;
+            }
+            else if (pa->row < pb->row ||
+                (pa->row == pb->row && pa->col < pb->col)) {
+                res.insertTerm(pa->row, pa->col, pa->value);
+                pa = pa->rowLink;
+            }
+            else {
+                res.insertTerm(pb->row, pb->col, sign * pb->value);
+                pb = pb->rowLink;
+            }
+        }
+
+        while (pa != head) {
+            res.insertTerm(pa->row, pa->col, pa->value);
+            pa = pa->rowLink;
+        }
+        while (pb != b.head) {
+            res.insertTerm(pb->row, pb->col, sign * pb->value);
+            pb = pb->rowLink;
+        }
+
+        return res;
+    }
+
+public:
+    Matrix(int r = 0, int c = 0) : rows(r), cols(c) {
+        head = new MatrixNode();
+    }
+
+    // (c) Copy Constructor
+    Matrix(const Matrix& a) : rows(a.rows), cols(a.cols) {
+        head = new MatrixNode();
+        for (MatrixNode* cur = a.head->rowLink; cur != a.head; cur = cur->rowLink) {
+            insertTerm(cur->row, cur->col, cur->value);
+        }
+    }
+
+    // 賦值A=B
+    const Matrix& operator=(const Matrix& a) {
+        if (this == &a) return *this;
+        clearNodes();
+        rows = a.rows;
+        cols = a.cols;
+        for (MatrixNode* cur = a.head->rowLink; cur != a.head; cur = cur->rowLink) {
+            insertTerm(cur->row, cur->col, cur->value);
+        }
+        return *this;
+    }
+
+    // 解構子
+    ~Matrix() {
+        clearNodes();
+        delete head;
+    }
+
+    // 加法
+    Matrix operator+(const Matrix& b) const {
+        return addOrSub(b, 1);
+    }
+
+    // 減法
+    Matrix operator-(const Matrix& b) const {
+        return addOrSub(b, -1);
+    }
+
+    // 乘法
+    Matrix operator*(const Matrix& b) const {
+        if (cols != b.rows) {
+            cout << "錯誤：左側行數不等於右側列數，無法相乘！\n";
+            return Matrix(0, 0);
+        }
+
+        Matrix res(rows, b.cols);
+        MatrixNode* pa = head->rowLink;
+
+        while (pa != head) {
+            int curRow = pa->row;
+            MatrixNode* rowEnd = pa;
+            while (rowEnd != head && rowEnd->row == curRow) {
+                rowEnd = rowEnd->rowLink;
+            }
+
+            MatrixNode* pb = b.head->colLink;
+            while (pb != b.head) {
+                int curCol = pb->col;
+                int sum = 0;
+
+                MatrixNode* p1 = pa;
+                MatrixNode* p2 = pb;
+                while (p1 != rowEnd && p2 != b.head && p2->col == curCol) {
+                    if (p1->col == p2->row) {
+                        sum += p1->value * p2->value;
+                        p1 = p1->rowLink;
+                        p2 = p2->colLink;
+                    }
+                    else if (p1->col < p2->row) {
+                        p1 = p1->rowLink;
+                    }
+                    else {
+                        p2 = p2->colLink;
+                    }
+                }
+
+                if (sum != 0) {
+                    res.insertTerm(curRow, curCol, sum);
+                }
+
+                while (pb != b.head && pb->col == curCol) {
+                    pb = pb->colLink;
+                }
+            }
+
+            pa = rowEnd;
+        }
+
+        return res;
+    }
+
+    // 轉置
+    Matrix Transpose() const {
+        Matrix res(cols, rows);
+        for (MatrixNode* cur = head->colLink; cur != head; cur = cur->colLink) {
+            res.insertTerm(cur->col, cur->row, cur->value);
+        }
+        return res;
+    }
+
+    // 輸入運算子
+    friend istream& operator>>(istream& is, Matrix& m) {
+        m.clearNodes();
+        if (!(is >> m.rows >> m.cols)) return is;
+
+        int r, c, v;
+        while (is >> r >> c >> v) {
+            if (r < 0 || c < 0) break;
+            if (r < m.rows && c < m.cols && v != 0) {
+                m.insertTerm(r, c, v);
+            }
+        }
+        return is;
+    }
+
+    // 輸出運算子
+    friend ostream& operator<<(ostream& os, const Matrix& m) {
+        os << "矩陣維度: " << m.rows << " x " << m.cols << "\n";
+        if (m.head->rowLink == m.head) {
+            os << "(空矩陣 / 全零矩陣)\n";
+            return os;
+        }
+        for (MatrixNode* cur = m.head->rowLink; cur != m.head; cur = cur->rowLink) {
+            os << "(" << cur->row << ", " << cur->col << ", " << cur->value << ")\n";
+        }
+        return os;
+    }
+};
+
+int main() {
+    Matrix A, B;
+    cout << "請輸入矩陣 A（輸入 row col value，輸入 -1 -1 -1 結束）：\n";
+    cin >> A;
+
+    cout << "請輸入矩陣 B（輸入 row col value，輸入 -1 -1 -1 結束）：\n";
+    cin >> B;
+
+    int choice;
+    while (true) {
+        cout << "\n1. 顯示 A、B\n"
+            << "2. A + B\n"
+            << "3. A - B\n"
+            << "4. A * B\n"
+            << "5. A 的轉置 (Transpose)\n"
+            << "6. Exit\n"
+            << "選擇功能 : ";
+        if (!(cin >> choice) || choice == 6) break;
+
+        if (choice == 1) {
+            cout << "--- A ---\n" << A << "--- B ---\n" << B;
+        }
+        else if (choice == 2) {
+            cout << "--- A + B ---\n" << (A + B);
+        }
+        else if (choice == 3) {
+            cout << "--- A - B ---\n" << (A - B);
+        }
+        else if (choice == 4) {
+            cout << "--- A * B ---\n" << (A * B);
+        }
+        else if (choice == 5) {
+            cout << "--- A^T ---\n" << A.Transpose();
+        }
+    }
+    return 0;
+}
