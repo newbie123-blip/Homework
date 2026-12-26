@@ -375,7 +375,8 @@ $ ./main
    維度檢查直接拿 rows、cols 跟 b.rows、b.cols 比對，不用額外從節點推算。
 
 2. **心得討論**
-   一開始我一直以為 curRow 只是某列的起點，也卡在為什麼 insertTerm 還要比 col、甚至覺得走幾步會撞位址，
-   後來才弄懂這份單一 head 結構裡，rowLink 跟 colLink 只是把同一顆節點的位址串成兩條環，
+   一開始我一直以為 curRow 只是某列的起點，也卡在為什麼 insertTerm 還要比完row後還要比col甚至覺得走幾步會撞位址，
+   後來才弄懂這份單一 head 結構裡，rowLink 跟 colLink 只是把同一顆節點的位址串成兩條環等於
+   一個資料在row的那一排有個位址可以指到它在column那一排也有一個位址指到它，
    真正的差別在節點自己的欄位跟兩條鏈的先後。另外在operator= 寫 if (this == &a) return *this; 也很重要，
    不然先 clearNodes() 再讀自己會直接變成空指標，回傳 *this 則是把解參考出來的物件連結回 Matrix& 讓連續賦值能接下去。
